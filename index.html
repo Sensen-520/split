@@ -21,6 +21,7 @@ button{cursor:pointer;background:var(--wood);border:2px solid var(--edge);border
 button:active{transform:translateY(2px)}
 button.main{background:var(--green);border-color:#0f5a28;color:#fff}
 button.txt{border:0;background:none;padding:6px 8px;text-decoration:underline;text-underline-offset:4px;font-weight:500}
+input:disabled{border-color:transparent;background:none;opacity:1;-webkit-text-fill-color:var(--ink)}.av:disabled{cursor:default}
 input,select{width:100%;background:#fff;border:2px solid var(--edge);padding:8px 12px;font-size:16px}
 :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .face{display:inline-block;flex:none;width:34px;height:34px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 2px var(--edge);background:url(faces.jpg) 0 0/600% 400%;vertical-align:middle;margin-right:9px}
@@ -54,7 +55,7 @@ ul{list-style:none;margin:10px 0 0;padding:0}li{border-top:2px dashed #dfc394;pa
 .acts{display:flex;justify-content:flex-end;gap:4px}
 .empty{padding:18px 0;color:var(--mute)}
 .xfer{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center}
-.xfer b{font-size:17px;line-height:2.3;overflow-wrap:anywhere}.xfer .n{font-size:24px}.ar{color:var(--green);margin-inline:4px}
+.xfer b{font-size:17px;line-height:2.3;overflow-wrap:anywhere}.xfer .n{font-size:24px}.my{background:#fff3b8;border-radius:14px;padding-inline:10px}.ar{color:var(--green);margin-inline:4px}
 summary{cursor:pointer;min-height:44px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;list-style:none}
 summary::-webkit-details-marker{display:none}
 .bar{grid-column:1/-1;height:10px;border-radius:5px;overflow:hidden;background:linear-gradient(var(--edge),var(--edge)) center/2px 100% no-repeat #f3e3c2;position:relative}
@@ -67,6 +68,9 @@ dialog{border:3px solid var(--edge);border-radius:22px;background:var(--paper);c
 dialog::backdrop{background:#472a1099}
 #pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:8px;margin:12px 0}
 #pick button{padding:0;border:0;background:none;height:62px}#pick .face{width:54px;height:54px;margin:0}
+#who{width:min(560px,calc(100vw - 20px));max-height:calc(100dvh - 20px)}
+#who .chips{margin-top:14px}#sure{text-align:center;display:grid;gap:12px;justify-items:center}#sure .face{width:110px;height:110px;margin:0}#sure button{width:100%}
+#me{padding:0 4px 0 0;min-height:44px;text-align:left}
 #toast{position:fixed;inset:auto 14px 14px;max-width:520px;margin:auto;background:var(--ink);color:#fff;border-radius:16px;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;z-index:5}
 footer img{display:block;width:100%;height:auto;max-width:1080px;margin:auto;-webkit-mask:linear-gradient(transparent,#000 14%);mask:linear-gradient(transparent,#000 14%)}
 </style>
@@ -76,7 +80,7 @@ footer img{display:block;width:100%;height:auto;max-width:1080px;margin:auto;-we
   <img class="hero" src="top.jpg" width="904" height="392" alt="幸福森友會">
   <div class="wrap">
   <div class="top">
-    <div><h1>分帳</h1><p class="mute" id="sub">讀取中…</p></div>
+    <div><h1>分帳</h1><p class="mute" id="sub">讀取中…</p><button class="txt" id="me" hidden></button></div>
     <div><span class="mute">總花費（台幣）</span><div id="total" class="n">—</div></div>
   </div>
   <nav><button id="t-add" data-tab="add">記帳</button><button id="t-settle" data-tab="settle">結算</button><button id="t-people" data-tab="people">成員</button></nav>
@@ -112,7 +116,7 @@ footer img{display:block;width:100%;height:auto;max-width:1080px;margin:auto;-we
 <section id="v-settle" class="two" hidden>
   <div class="card">
     <div class="head"><h2>誰要給誰</h2><button id="copy">複製結算結果</button></div>
-    <p class="mute">已幫你們把轉帳次數減到很少。付完按「已付」，餘額就會更新。</p>
+    <p class="mute">已幫你們把轉帳次數減到很少。跟你有關的排在最前面，付完按「已付」。</p>
     <ul id="xfers"></ul>
     <h2 style="margin-top:32px">已付紀錄</h2>
     <ul id="paid"></ul>
@@ -127,12 +131,16 @@ footer img{display:block;width:100%;height:auto;max-width:1080px;margin:auto;-we
 
 <section id="v-people" hidden><div class="card">
   <div class="head"><h2 id="pcount">成員</h2><span><button id="link">複製群組連結</button> <button id="addp" class="main">加一個人</button></span></div>
-  <p class="mute">點名字就能改名，點頭像可以換圖案。改完自動儲存，舊帳目也會跟著更新。</p>
+  <p class="mute">你可以改自己的名字和頭像，舊帳目會跟著更新。加人、移除由森森處理。</p>
   <ul id="plist"></ul></div>
 </section>
 </main>
 <footer><img src="friends.jpg" width="1024" height="976" alt="動物朋友們在海邊野餐" loading="lazy"></footer>
 <dialog id="dlg" aria-label="換頭像"><h2>換頭像</h2><div id="pick"></div><button id="dclose">取消</button></dialog>
+<dialog id="who" aria-label="你是誰">
+  <div id="ask"><h2>你是誰？</h2><p class="mute">點自己的名字。之後只能修改自己記的帳。</p><div class="chips" id="names"></div></div>
+  <div id="sure" hidden><div id="sface"></div><h2 id="sname"></h2><button class="main" id="yes">對，就是我</button><button id="no">選錯了，重選</button></div>
+</dialog>
 <div id="toast" role="status" hidden><span id="tmsg"></span><button class="txt" id="undo">復原</button></div>
 <script>
 {
@@ -144,6 +152,9 @@ const API='https://script.google.com/macros/s/AKfycbyYN4narbGGihndZ7MJ74jGzVCP7U
 const face=id=>{const i=P.findIndex(p=>p.id===id),a=i<0?13:P[i].av??18+i%6;return `<i class="face" style="background-position:${a%6*20}% ${Math.floor(a/6)*100/3}%"></i>`};
 let S={tab:'add',f:blank()},db=null,P=[],E=[],Y=[],got={},undoFn=null,tt;
 const open=new Set();
+// 身分：每支手機自己記住。只有自己記的帳能改；森森（p01）是管理員，可以改全部
+const BOSS='p01';let me='',cand='';
+const boss=()=>me===BOSS,mine=by=>!!me&&(boss()||by===me);
 const name=id=>P.find(p=>p.id===id)?.name||'（已刪除）';
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -185,7 +196,7 @@ async function write(fn){
 }
 
 function drawForm(){
-  const f=S.f;
+  const f=S.f;if(!f.payer&&!f.edit&&me)f.payer=me;
   $('ftitle').textContent=f.edit?'修改這筆':'新增一筆';$('save').textContent=f.edit?'儲存修改':'存起來';$('cancel').hidden=!f.edit;
   for(const k of['title','amount','date'])if($(k).value!==f[k])$(k).value=f[k];
   $('payer').innerHTML='<option value="">選一個人</option>'+P.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
@@ -208,14 +219,15 @@ function drawList(){
   $('list').innerHTML=L.map(e=>{
     const all=P.length&&P.every(p=>e.among.includes(p.id));
     return `<li><div class="row"><b>${face(e.payer)}${esc(e.title)}</b><span class="n">${nt(e.amount)}</span></div>
-    <p class="mute">${esc(e.date.slice(5).replace('-','/'))}　${esc(name(e.payer))} 先付，${e.among.length} 人分${all?'（全部）':'：'+esc(e.among.map(name).join('、'))}</p>
-    <div class="acts"><button class="txt" data-edit="${esc(e.id)}">修改</button><button class="txt" data-del="${esc(e.id)}">刪除</button></div></li>`}).join('')
+    <p class="mute">${esc(e.date.slice(5).replace('-','/'))}　${esc(name(e.payer))} 先付，${e.among.length} 人分${all?'（全部）':'：'+esc(e.among.map(name).join('、'))}${e.by?'　（'+esc(name(e.by))+' 記的）':''}</p>
+    ${mine(e.by)?`<div class="acts"><button class="txt" data-edit="${esc(e.id)}">修改</button><button class="txt" data-del="${esc(e.id)}">刪除</button></div>`:''}</li>`}).join('')
     ||`<li class="empty">${q?'找不到符合的帳目':got.expenses?'還沒有帳目，記下第一筆就會出現在這裡。':'讀取中…'}</li>`;
 }
 function drawSettle(){
   const b=calc(),t=transfers(b);
-  $('xfers').innerHTML=t.map(x=>`<li class="xfer"><b>${face(x.from)}${esc(name(x.from))} <span class="ar">→</span> ${face(x.to)}${esc(name(x.to))}</b><span class="n red">${nt(x.amount)}</span><div class="acts" style="grid-column:1/-1"><button data-pay="${esc(x.from)}|${esc(x.to)}|${x.amount}">已付</button></div></li>`).join('')||`<li class="empty">${E.length?'全部結清了，沒有人欠錢。':'記帳之後，這裡會列出誰要給誰多少。'}</li>`;
-  $('paid').innerHTML=[...Y].sort((a,b)=>b.at-a.at).map(y=>`<li class="row"><span>${esc(name(y.from))} 已給 ${esc(name(y.to))} <b class="n" style="font-size:16px">${nt(y.amount)}</b></span><button class="txt" data-unpay="${esc(y.id)}">取消</button></li>`).join('')||'<li class="empty">還沒有人付款。</li>';
+  const my=x=>x.from===me||x.to===me;t.sort((a,b)=>my(b)-my(a));
+  $('xfers').innerHTML=t.map(x=>`<li class="xfer${my(x)?' my':''}"><b>${face(x.from)}${esc(name(x.from))} <span class="ar">→</span> ${face(x.to)}${esc(name(x.to))}</b><span class="n red">${nt(x.amount)}</span>${boss()||x.from===me||x.to===me?`<div class="acts" style="grid-column:1/-1"><button data-pay="${esc(x.from)}|${esc(x.to)}|${x.amount}">已付</button></div>`:''}</li>`).join('')||`<li class="empty">${E.length?'全部結清了，沒有人欠錢。':'記帳之後，這裡會列出誰要給誰多少。'}</li>`;
+  $('paid').innerHTML=[...Y].sort((a,b)=>b.at-a.at).map(y=>`<li class="row"><span>${esc(name(y.from))} 已給 ${esc(name(y.to))} <b class="n" style="font-size:16px">${nt(y.amount)}</b></span>${mine(y.by)?`<button class="txt" data-unpay="${esc(y.id)}">取消</button>`:''}</li>`).join('')||'<li class="empty">還沒有人付款。</li>';
   const mx=Math.max(1,...Object.values(b).map(v=>Math.abs(v.net)));
   $('bals').innerHTML=Object.keys(b).map(i=>{
     const v=b[i],w=Math.abs(v.net)/mx*50;
@@ -228,9 +240,10 @@ function drawSettle(){
 function drawPeople(){
   $('pcount').textContent=`成員（${P.length} 人）`;
   if($('plist').contains(document.activeElement)&&document.activeElement.tagName==='INPUT')return; // 正在改名字時不重畫
-  $('plist').innerHTML=P.map((p,i)=>`<li><button class="av" data-av="${esc(p.id)}" aria-label="換 ${esc(p.name)} 的頭像">${face(p.id)}</button><input id="n-${esc(p.id)}" data-n="${esc(p.id)}" maxlength="20" value="${esc(p.name)}" aria-label="第 ${i+1} 位的名字"><button class="txt" data-rm="${esc(p.id)}">移除</button></li>`).join('');
+  $('plist').innerHTML=P.map((p,i)=>`<li><button class="av" data-av="${esc(p.id)}"${boss()||p.id===me?'':' disabled'} aria-label="換 ${esc(p.name)} 的頭像">${face(p.id)}</button><input id="n-${esc(p.id)}" data-n="${esc(p.id)}" maxlength="20" value="${esc(p.name)}" aria-label="第 ${i+1} 位的名字"${boss()||p.id===me?'':' disabled'}>${boss()?`<button class="txt" data-rm="${esc(p.id)}">移除</button>`:''}</li>`).join('');
 }
 function draw(){
+  if(got.people){if(me&&!P.some(p=>p.id===me))me='';if(!me&&!$('who').open)askWho();$('me').hidden=!me;$('me').textContent='我是'+name(me)+'（換人）';$('addp').hidden=!boss()}
   for(const t of['add','settle','people']){$('v-'+t).hidden=S.tab!==t;$('t-'+t).setAttribute('aria-pressed',S.tab===t)}
   if(got.people)$('sub').textContent=`${P.length} 人，${E.length} 筆帳`;
   if(got.expenses)$('total').textContent=nt(E.reduce((s,e)=>s+e.amount,0));
@@ -252,7 +265,8 @@ $('form').onsubmit=async ev=>{
   if(!f.payer){toast('請選誰先付');$('payer').focus();return}
   if(!m.length){toast('至少選一個人分攤');return}
   const old=E.find(e=>e.id===f.edit),id=f.edit||nid();
-  const d={title:f.title.trim(),amount:a,payer:f.payer,among:m,date:f.date||today(),at:old?.at||Date.now()};
+  const d={title:f.title.trim(),amount:a,payer:f.payer,among:m,date:f.date||today(),at:old?.at||Date.now(),by:old?old.by:me};
+  if(old&&!mine(old.by)){toast('只能修改自己記的帳');return}
   $('save').disabled=true;
   const ok=await write(()=>db.doc('expenses/'+id).set(d));
   $('save').disabled=false;
@@ -267,7 +281,7 @@ $('list').onclick=async e=>{
 $('v-settle').onclick=async e=>{
   const p=e.target.dataset.pay,u=e.target.dataset.unpay;
   if(p){const[from,to,a]=p.split('|'),id=nid();e.target.disabled=true;
-    if(await write(()=>db.doc('payments/'+id).set({from,to,amount:+a,at:Date.now()})))toast(`${name(from)} 已付給 ${name(to)}`,()=>write(()=>db.doc('payments/'+id).delete()));else e.target.disabled=false}
+    if(await write(()=>db.doc('payments/'+id).set({from,to,amount:+a,at:Date.now(),by:me})))toast(`${name(from)} 已付給 ${name(to)}`,()=>write(()=>db.doc('payments/'+id).delete()));else e.target.disabled=false}
   if(u)await write(()=>db.doc('payments/'+u).delete());
 };
 $('bals').addEventListener('toggle',e=>{const i=e.target.dataset.b;if(i)e.target.open?open.add(i):open.delete(i)},true);
@@ -288,6 +302,16 @@ const raw=p=>({name:p.name,order:p.order,...(p.av==null?{}:{av:p.av})});
 let avFor='';
 $('pick').innerHTML=[...Array(24)].map((_,a)=>`<button data-a="${a}" aria-label="頭像 ${a+1}"><i class="face" style="background-position:${a%6*20}% ${Math.floor(a/6)*100/3}%"></i></button>`).join('');
 $('pick').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;$('dlg').close();const p=P.find(p=>p.id===avFor);if(p)write(()=>db.doc('people/'+p.id).set({...raw(p),av:+b.dataset.a}))};
+function askWho(){
+  $('ask').hidden=false;$('sure').hidden=true;
+  $('names').innerHTML=P.map(p=>`<button data-w="${esc(p.id)}">${face(p.id)}<span>${esc(p.name)}</span></button>`).join('');
+  if(!$('who').open)$('who').showModal();
+}
+$('names').onclick=e=>{const b=e.target.closest('[data-w]');if(!b)return;cand=b.dataset.w;$('sface').innerHTML=face(cand);$('sname').textContent=`你是「${name(cand)}」嗎？`;$('ask').hidden=true;$('sure').hidden=false};
+$('no').onclick=askWho;
+$('yes').onclick=()=>{me=cand;ls.set('split-me',me);S.f=blank();$('who').close();draw()};
+$('who').addEventListener('cancel',e=>{if(!me)e.preventDefault()});
+$('me').onclick=askWho;
 $('dclose').onclick=()=>$('dlg').close();
 $('link').onclick=async()=>{const u=location.origin+location.pathname+'#'+K;try{await navigator.clipboard.writeText(u);toast('已複製連結，貼到群組就能一起記')}catch{toast('這裡不能複製，請直接複製網址列')}};
 $('plist').onclick=async e=>{
@@ -321,8 +345,8 @@ function emit(){
   const s=JSON.stringify(d);if(s===last&&got.people)return;last=s;
   const g=c=>Object.keys(d).filter(p=>p.startsWith(c+'/')).map(p=>({...d[p],id:p.slice(c.length+1)}));
   P=g('people').map(p=>({id:p.id,name:String(p.name||''),order:+p.order||0,av:Number.isInteger(p.av)&&p.av>=0&&p.av<24?p.av:null})).sort((a,b)=>a.order-b.order);
-  E=g('expenses').filter(e=>int(e.amount)&&Array.isArray(e.among)&&e.among.length).map(e=>({id:e.id,title:String(e.title||''),amount:e.amount,payer:String(e.payer),among:e.among.map(String),date:String(e.date||''),at:+e.at||0}));
-  Y=g('payments').filter(y=>int(y.amount)).map(y=>({id:y.id,from:String(y.from),to:String(y.to),amount:y.amount,at:+y.at||0}));
+  E=g('expenses').filter(e=>int(e.amount)&&Array.isArray(e.among)&&e.among.length).map(e=>({id:e.id,title:String(e.title||''),amount:e.amount,payer:String(e.payer),among:e.among.map(String),date:String(e.date||''),at:+e.at||0,by:String(e.by||'')}));
+  Y=g('payments').filter(y=>int(y.amount)).map(y=>({id:y.id,from:String(y.from),to:String(y.to),amount:y.amount,at:+y.at||0,by:String(y.by||'')}));
   got={people:true,expenses:true};draw();
 }
 async function send(path,data){
@@ -343,6 +367,7 @@ async function poll(){
   catch(e){note(e?.code==='key'?'這個連結不對，請用群組裡的完整連結打開。':'暫時連不上，畫面可能不是最新的，會自動再試。')}
   finally{busy=false}
 }
+me=ls.get('split-me')||'';
 draw();
 if(!okKey(K)){$('sub').textContent='';note('請用群組裡的完整連結打開，才看得到帳目。')}
 else{
