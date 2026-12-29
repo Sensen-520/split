@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>幸福森友會分帳</title>
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#2f93e6">
+<link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@400;700;900&display=swap">
+<style>
+:root{color-scheme:light;--ink:#472a10;--paper:#fffaeb;--wood:#f5d49c;--edge:#b57a3c;--mute:#7a5a38;--green:#1a7f3c;--red:#cb2a20;--blue:#1767ba;--pink:#c4307a}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:linear-gradient(#2f93e6,#8fd0fa 420px,#c9ecff 900px,#a9d86a) no-repeat #a9d86a;color:var(--ink);font:16px/1.55 "Chiron GoRound TC","Yuanti TC","PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+h1,h2,p{margin:0}h2{font-size:22px;font-weight:900;line-height:1.3}
+.wrap{max-width:1080px;margin:auto;padding-inline:14px}
+.n{font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}.mute{color:var(--mute);font-size:14px}.red{color:var(--red)}
+button,input,select{font:inherit;color:inherit;min-height:44px;border-radius:14px}
+button{cursor:pointer;background:var(--wood);border:2px solid var(--edge);border-bottom-width:4px;padding:6px 16px;font-weight:700}
+button:active{transform:translateY(2px)}
+button.main{background:var(--green);border-color:#0f5a28;color:#fff}
+button.txt{border:0;background:none;padding:6px 8px;text-decoration:underline;text-underline-offset:4px;font-weight:500}
+input,select{width:100%;background:#fff;border:2px solid var(--edge);padding:8px 12px;font-size:16px}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.face{display:inline-block;flex:none;width:34px;height:34px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 2px var(--edge);background:url(faces.jpg) 0 0/600% 400%;vertical-align:middle;margin-right:9px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.hero{display:block;width:100%;height:auto;max-width:760px;margin:auto;-webkit-mask:linear-gradient(#000 82%,transparent),linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);-webkit-mask-composite:source-in;mask:linear-gradient(#000 82%,transparent),linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);mask-composite:intersect}
+.top{position:relative;margin-top:-34px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:2px 20px;background:repeating-linear-gradient(2deg,#f8dcab 0 9px,#f3cf94 10px 12px);border:3px solid var(--edge);border-radius:16px;padding:12px 18px;box-shadow:0 5px 0 #8f5a26}
+h1{font-size:32px;font-weight:900;line-height:1.1}
+#total{font-size:clamp(34px,10vw,54px);line-height:1.1;color:var(--red)}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:18px}
+nav button{color:#fff;font-weight:900;font-size:18px;min-height:52px}
+#t-add{background:var(--pink);border-color:#8d1d54}#t-settle{background:var(--green);border-color:#0f5a28}#t-people{background:var(--blue);border-color:#0d4682}
+nav button[aria-pressed=false]{background:var(--paper)!important;color:var(--ink)}
+#note{margin-top:14px;padding:10px 14px;background:#fff3b8;border:2px solid #d99a14;border-radius:14px}
+section{padding-block:18px 28px}
+.two{display:grid;gap:18px;align-items:start}
+@media(min-width:820px){.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.card{background:var(--paper);border:3px solid var(--edge);border-radius:22px;padding:18px 16px}
+form{display:grid;gap:14px;align-content:start}
+label>span,.lab{display:block;font-weight:700;margin-bottom:4px}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 10px}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:8px}
+.chips button{display:grid;justify-items:center;gap:4px;padding:8px 2px 6px;font-size:15px;line-height:1.25;overflow-wrap:anywhere;background:#fff;border-color:#dcc7a2;color:var(--mute);font-weight:500}
+.chips .face{width:50px;height:50px;margin:0}
+.chips button[aria-pressed=false] .face{filter:grayscale(1);opacity:.45}
+.chips button[aria-pressed=true]{background:#d8f0c4;border-color:var(--green);color:var(--ink);font-weight:700}
+#each{background:#fff3b8;border-radius:14px;padding:10px 14px}
+ul{list-style:none;margin:10px 0 0;padding:0}li{border-top:2px dashed #dfc394;padding:12px 0}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.row b{overflow-wrap:anywhere}.row .n{font-size:20px}
+.acts{display:flex;justify-content:flex-end;gap:4px}
+.empty{padding:18px 0;color:var(--mute)}
+.xfer{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center}
+.xfer b{font-size:17px;line-height:2.3;overflow-wrap:anywhere}.xfer .n{font-size:24px}.ar{color:var(--green);margin-inline:4px}
+summary{cursor:pointer;min-height:44px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;list-style:none}
+summary::-webkit-details-marker{display:none}
+.bar{grid-column:1/-1;height:10px;border-radius:5px;overflow:hidden;background:linear-gradient(var(--edge),var(--edge)) center/2px 100% no-repeat #f3e3c2;position:relative}
+.bar i{position:absolute;inset-block:0;background:var(--green)}.bar i.neg{background:var(--red)}
+.det{padding:10px 0 0 14px;font-size:15px}
+#plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));column-gap:32px}
+#plist li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0}
+.av{padding:0;border:0;background:none;width:52px;height:52px}.av .face{width:46px;height:46px;margin:0}
+dialog{border:3px solid var(--edge);border-radius:22px;background:var(--paper);color:var(--ink);padding:18px;width:min(420px,calc(100vw - 28px))}
+dialog::backdrop{background:#472a1099}
+#pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:8px;margin:12px 0}
+#pick button{padding:0;border:0;background:none;height:62px}#pick .face{width:54px;height:54px;margin:0}
+#toast{position:fixed;inset:auto 14px 14px;max-width:520px;margin:auto;background:var(--ink);color:#fff;border-radius:16px;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;z-index:5}
+footer img{display:block;width:100%;height:auto;max-width:1080px;margin:auto;-webkit-mask:linear-gradient(transparent,#000 14%);mask:linear-gradient(transparent,#000 14%)}
+</style>
+</head>
+<body>
+<header>
+  <img class="hero" src="top.jpg" width="904" height="392" alt="幸福森友會">
+  <div class="wrap">
+  <div class="top">
+    <div><h1>分帳</h1><p class="mute" id="sub">讀取中…</p></div>
+    <div><span class="mute">總花費（台幣）</span><div id="total" class="n">—</div></div>
+  </div>
+  <nav><button id="t-add" data-tab="add">記帳</button><button id="t-settle" data-tab="settle">結算</button><button id="t-people" data-tab="people">成員</button></nav>
+  <p id="note" role="status" hidden></p>
+  </div>
+</header>
+<main class="wrap">
+<section id="v-add" class="two">
+  <form id="form" class="card" autocomplete="off">
+    <h2 id="ftitle">新增一筆</h2>
+    <label><span>項目</span><input id="title" maxlength="40" placeholder="例如：晚餐、包車"></label>
+    <div class="pair">
+      <label><span>金額（台幣）</span><input id="amount" inputmode="numeric" placeholder="0"></label>
+      <label><span>誰先付</span><select id="payer"></select></label>
+    </div>
+    <label><span>日期（不填就是今天）</span><input id="date" type="date"></label>
+    <div>
+      <div class="head"><span class="lab" id="cnt">誰要分攤</span><span><button type="button" class="txt" id="all">全選</button><button type="button" class="txt" id="none">全不選</button></span></div>
+      <div class="chips" id="chips"></div>
+    </div>
+    <p id="each" aria-live="polite"></p>
+    <button class="main" id="save">存起來</button>
+    <button type="button" id="cancel" hidden>取消修改</button>
+  </form>
+  <div class="card">
+    <h2>帳目</h2>
+    <input id="q" type="search" placeholder="搜尋項目或名字" aria-label="搜尋項目或名字" style="margin-top:10px">
+    <ul id="list"></ul>
+  </div>
+</section>
+
+
+<section id="v-settle" class="two" hidden>
+  <div class="card">
+    <div class="head"><h2>誰要給誰</h2><button id="copy">複製結算結果</button></div>
+    <p class="mute">已幫你們把轉帳次數減到很少。付完按「已付」，餘額就會更新。</p>
+    <ul id="xfers"></ul>
+    <h2 style="margin-top:32px">已付紀錄</h2>
+    <ul id="paid"></ul>
+  </div>
+  <div class="card">
+    <h2>每個人的餘額</h2>
+    <p class="mute">點名字看明細。紅色是還要付，綠色是可以收回。</p>
+    <ul id="bals"></ul>
+  </div>
+</section>
+
+
+<section id="v-people" hidden><div class="card">
+  <div class="head"><h2 id="pcount">成員</h2><span><button id="link">複製群組連結</button> <button id="addp" class="main">加一個人</button></span></div>
+  <p class="mute">點名字就能改名，點頭像可以換圖案。改完自動儲存，舊帳目也會跟著更新。</p>
+  <ul id="plist"></ul></div>
+</section>
+</main>
+<footer><img src="friends.jpg" width="1024" height="976" alt="動物朋友們在海邊野餐" loading="lazy"></footer>
+<dialog id="dlg" aria-label="換頭像"><h2>換頭像</h2><div id="pick"></div><button id="dclose">取消</button></dialog>
+<div id="toast" role="status" hidden><span id="tmsg"></span><button class="txt" id="undo">復原</button></div>
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const nt=n=>'$'+Math.abs(n).toLocaleString('en-US');
+const blank=()=>({title:'',amount:'',payer:'',date:'',off:[],edit:''});
+const API='https://script.google.com/macros/s/AKfycbyYN4narbGGihndZ7MJ74jGzVCP7U34M5Az0WPAUfQ5bo-5hjT9hvazfVYYhY3pbZpp/exec';
+const face=id=>{const i=P.findIndex(p=>p.id===id),a=i<0?13:P[i].av??18+i%6;return `<i class="face" style="background-position:${a%6*20}% ${Math.floor(a/6)*100/3}%"></i>`};
+let S={tab:'add',f:blank()},db=null,P=[],E=[],Y=[],got={},undoFn=null,tt;
+const open=new Set();
+const name=id=>P.find(p=>p.id===id)?.name||'（已刪除）';
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+
+// 平分：除不盡的零頭，一人多 1 元，由帳目編號決定從誰開始，避免每次都是同一批人
+function shares(e){
+  const a=e.among,n=a.length,base=Math.floor(e.amount/n),rem=e.amount-base*n;
+  let h=0;for(const c of e.id)h=(h*31+c.charCodeAt(0))>>>0;
+  const r={};a.forEach((p,i)=>r[p]=base+(((i+h)%n)<rem?1:0));return r;
+}
+function calc(){
+  const b={};P.forEach(p=>b[p.id]={paid:0,owe:0,out:0,inn:0,net:0,items:[]});
+  const at=i=>b[i]??={paid:0,owe:0,out:0,inn:0,net:0,items:[]};
+  E.forEach(e=>{at(e.payer).paid+=e.amount;const s=shares(e);for(const p in s){at(p).owe+=s[p];at(p).items.push([e.title,s[p]])}});
+  Y.forEach(y=>{at(y.from).out+=y.amount;at(y.to).inn+=y.amount});
+  for(const i in b)b[i].net=b[i].paid-b[i].owe+b[i].out-b[i].inn;
+  return b;
+}
+function transfers(b){
+  const d=[],c=[],r=[];
+  for(const i in b){if(b[i].net<0)d.push([i,-b[i].net]);if(b[i].net>0)c.push([i,b[i].net])}
+  const pay=(x,y)=>{const m=Math.min(x[1],y[1]);r.push({from:x[0],to:y[0],amount:m});x[1]-=m;y[1]-=m};
+  d.forEach(x=>{const y=c.find(y=>y[1]===x[1]&&y[1]>0);if(y)pay(x,y)});
+  for(;;){
+    const x=d.filter(v=>v[1]>0).sort((p,q)=>q[1]-p[1])[0],y=c.filter(v=>v[1]>0).sort((p,q)=>q[1]-p[1])[0];
+    if(!x||!y)break;pay(x,y);
+  }
+  return r;
+}
+
+function note(m){$('note').textContent=m;$('note').hidden=!m}
+function toast(m,fn){$('tmsg').textContent=m;undoFn=fn||null;$('undo').hidden=!fn;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,fn?8000:3500)}
+async function write(fn){
+  if(!got.people){toast('還在讀取資料，請稍等再試');return false}
+  try{await fn();return true}
+  catch(e){
+    toast(e?.code==='key'?'連結不完整，請用群組裡的完整連結':'沒有存成功，請檢查網路後再試一次');
+    return false}
+}
+
+function drawForm(){
+  const f=S.f;
+  $('ftitle').textContent=f.edit?'修改這筆':'新增一筆';$('save').textContent=f.edit?'儲存修改':'存起來';$('cancel').hidden=!f.edit;
+  for(const k of['title','amount','date'])if($(k).value!==f[k])$(k).value=f[k];
+  $('payer').innerHTML='<option value="">選一個人</option>'+P.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
+  $('payer').value=f.payer;
+  $('chips').innerHTML=P.map(p=>`<button type="button" id="c-${esc(p.id)}" data-p="${esc(p.id)}" aria-pressed="${!f.off.includes(p.id)}">${face(p.id)}<span>${esc(p.name)}</span></button>`).join('');
+  drawEach();
+}
+const among=()=>P.filter(p=>!S.f.off.includes(p.id)).map(p=>p.id);
+const amt=()=>{const v=S.f.amount.replace(/[,\s$]/g,'').replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248));return /^\d{1,9}$/.test(v)?+v:0};
+function drawEach(){
+  const n=among().length,a=amt();
+  $('cnt').textContent=`誰要分攤（${n} 人）`;
+  if(!a||!n){$('each').textContent=n?'填金額後，這裡會算出每人多少':'至少要選一個人';return}
+  const b=Math.floor(a/n),r=a%n;
+  $('each').innerHTML=r?`每人 <b class="n">${nt(b)}</b>，其中 ${r} 人多付 $1（除不盡的零頭）`:`每人 <b class="n">${nt(b)}</b>`;
+}
+function drawList(){
+  const q=$('q').value.trim().toLowerCase();
+  const L=[...E].sort((a,b)=>b.date.localeCompare(a.date)||b.at-a.at).filter(e=>!q||(e.title+' '+name(e.payer)+' '+e.among.map(name).join(' ')).toLowerCase().includes(q));
+  $('list').innerHTML=L.map(e=>{
+    const all=P.length&&P.every(p=>e.among.includes(p.id));
+    return `<li><div class="row"><b>${face(e.payer)}${esc(e.title)}</b><span class="n">${nt(e.amount)}</span></div>
+    <p class="mute">${esc(e.date.slice(5).replace('-','/'))}　${esc(name(e.payer))} 先付，${e.among.length} 人分${all?'（全部）':'：'+esc(e.among.map(name).join('、'))}</p>
+    <div class="acts"><button class="txt" data-edit="${esc(e.id)}">修改</button><button class="txt" data-del="${esc(e.id)}">刪除</button></div></li>`}).join('')
+    ||`<li class="empty">${q?'找不到符合的帳目':got.expenses?'還沒有帳目，記下第一筆就會出現在這裡。':'讀取中…'}</li>`;
+}
+function drawSettle(){
+  const b=calc(),t=transfers(b);
+  $('xfers').innerHTML=t.map(x=>`<li class="xfer"><b>${face(x.from)}${esc(name(x.from))} <span class="ar">→</span> ${face(x.to)}${esc(name(x.to))}</b><span class="n red">${nt(x.amount)}</span><div class="acts" style="grid-column:1/-1"><button data-pay="${esc(x.from)}|${esc(x.to)}|${x.amount}">已付</button></div></li>`).join('')||`<li class="empty">${E.length?'全部結清了，沒有人欠錢。':'記帳之後，這裡會列出誰要給誰多少。'}</li>`;
+  $('paid').innerHTML=[...Y].sort((a,b)=>b.at-a.at).map(y=>`<li class="row"><span>${esc(name(y.from))} 已給 ${esc(name(y.to))} <b class="n" style="font-size:16px">${nt(y.amount)}</b></span><button class="txt" data-unpay="${esc(y.id)}">取消</button></li>`).join('')||'<li class="empty">還沒有人付款。</li>';
+  const mx=Math.max(1,...Object.values(b).map(v=>Math.abs(v.net)));
+  $('bals').innerHTML=Object.keys(b).map(i=>{
+    const v=b[i],w=Math.abs(v.net)/mx*50;
+    return `<li class="p"><details data-b="${esc(i)}"${open.has(i)?' open':''}><summary><b>${face(i)}${esc(name(i))}</b><span class="${v.net<0?'red':''}">${v.net<0?'還要付 ':v.net>0?'可收回 ':'結清'}${v.net?`<b class="n">${nt(v.net)}</b>`:''}</span>
+    <span class="bar"><i class="${v.net<0?'neg':''}" style="width:${w}%;${v.net<0?'right':'left'}:50%"></i></span></summary>
+    <div class="det"><div class="row"><span>先付出去</span><span>${nt(v.paid)}</span></div><div class="row"><span>自己要分攤</span><span>${nt(v.owe)}</span></div>
+    ${v.out?`<div class="row"><span>已轉給別人</span><span>${nt(v.out)}</span></div>`:''}${v.inn?`<div class="row"><span>已收到</span><span>${nt(v.inn)}</span></div>`:''}
+    ${v.items.map(x=>`<div class="row mute"><span>${esc(x[0])}</span><span>${nt(x[1])}</span></div>`).join('')}</div></details></li>`}).join('');
+}
+function drawPeople(){
+  $('pcount').textContent=`成員（${P.length} 人）`;
+  if($('plist').contains(document.activeElement)&&document.activeElement.tagName==='INPUT')return; // 正在改名字時不重畫
+  $('plist').innerHTML=P.map((p,i)=>`<li><button class="av" data-av="${esc(p.id)}" aria-label="換 ${esc(p.name)} 的頭像">${face(p.id)}</button><input id="n-${esc(p.id)}" data-n="${esc(p.id)}" maxlength="20" value="${esc(p.name)}" aria-label="第 ${i+1} 位的名字"><button class="txt" data-rm="${esc(p.id)}">移除</button></li>`).join('');
+}
+function draw(){
+  for(const t of['add','settle','people']){$('v-'+t).hidden=S.tab!==t;$('t-'+t).setAttribute('aria-pressed',S.tab===t)}
+  if(got.people)$('sub').textContent=`${P.length} 人，${E.length} 筆帳`;
+  if(got.expenses)$('total').textContent=nt(E.reduce((s,e)=>s+e.amount,0));
+  drawForm();drawList();drawSettle();drawPeople();
+}
+
+document.querySelector('nav').onclick=e=>{const t=e.target.dataset.tab;if(t){S.tab=t;draw();scrollTo(0,0)}};
+for(const k of['title','amount','date'])$(k).oninput=()=>{S.f[k]=$(k).value;drawEach()};
+$('payer').onchange=()=>S.f.payer=$('payer').value;
+$('q').oninput=drawList;
+$('chips').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;const i=b.dataset.p,o=S.f.off;S.f.off=o.includes(i)?o.filter(x=>x!==i):[...o,i];b.setAttribute('aria-pressed',!S.f.off.includes(i));drawEach()};
+$('all').onclick=()=>{S.f.off=[];drawForm()};
+$('none').onclick=()=>{S.f.off=P.map(p=>p.id);drawForm()};
+$('cancel').onclick=()=>{S.f=blank();drawForm()};
+$('form').onsubmit=async ev=>{
+  ev.preventDefault();const f=S.f,a=amt(),m=among();
+  if(!f.title.trim()){toast('請填項目');$('title').focus();return}
+  if(!a){toast('金額請填整數，例如 1200');$('amount').focus();return}
+  if(!f.payer){toast('請選誰先付');$('payer').focus();return}
+  if(!m.length){toast('至少選一個人分攤');return}
+  const old=E.find(e=>e.id===f.edit),id=f.edit||nid();
+  const d={title:f.title.trim(),amount:a,payer:f.payer,among:m,date:f.date||today(),at:old?.at||Date.now()};
+  $('save').disabled=true;
+  const ok=await write(()=>db.doc('expenses/'+id).set(d));
+  $('save').disabled=false;
+  if(ok){S.f=blank();drawForm();toast(f.edit?'已修改':'已存好')}
+};
+$('list').onclick=async e=>{
+  const x=e.target.dataset.edit,y=e.target.dataset.del;
+  if(x){const v=E.find(q=>q.id===x);if(!v)return;S.f={title:v.title,amount:String(v.amount),payer:v.payer,date:v.date,off:P.filter(p=>!v.among.includes(p.id)).map(p=>p.id),edit:x};drawForm();$('form').scrollIntoView();$('title').focus()}
+  if(y){const v=E.find(q=>q.id===y);if(!v)return;const{id,...d}=v;
+    if(await write(()=>db.doc('expenses/'+id).delete())){if(S.f.edit===id){S.f=blank();drawForm()}toast(`已刪除「${v.title}」`,()=>write(()=>db.doc('expenses/'+id).set(d)))}}
+};
+$('v-settle').onclick=async e=>{
+  const p=e.target.dataset.pay,u=e.target.dataset.unpay;
+  if(p){const[from,to,a]=p.split('|'),id=nid();e.target.disabled=true;
+    if(await write(()=>db.doc('payments/'+id).set({from,to,amount:+a,at:Date.now()})))toast(`${name(from)} 已付給 ${name(to)}`,()=>write(()=>db.doc('payments/'+id).delete()));else e.target.disabled=false}
+  if(u)await write(()=>db.doc('payments/'+u).delete());
+};
+$('bals').addEventListener('toggle',e=>{const i=e.target.dataset.b;if(i)e.target.open?open.add(i):open.delete(i)},true);
+$('copy').onclick=async()=>{
+  const t=transfers(calc()),s=E.reduce((s,e)=>s+e.amount,0);
+  const m=`分帳結算\n總花費：台幣 ${s.toLocaleString('en-US')} 元\n\n`+(t.length?t.map(x=>`${name(x.from)} → ${name(x.to)}：台幣 ${x.amount.toLocaleString('en-US')} 元`).join('\n'):'全部結清了');
+  try{await navigator.clipboard.writeText(m);toast('已複製，可以貼到 LINE 群組')}catch{toast('這裡不能複製，請改用瀏覽器打開')}
+};
+$('plist').addEventListener('change',async e=>{
+  const i=e.target.dataset.n;if(!i)return;const p=P.find(p=>p.id===i),v=e.target.value.trim();
+  if(!p||v===p.name)return;
+  if(!v){e.target.value=p.name;toast('名字不能空白');return}
+  if(await write(()=>db.doc('people/'+i).set({...raw(p),name:v})))toast(`已改成「${v}」`);else e.target.value=p.name;
+});
+$('plist').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&e.target.dataset.n)e.target.blur()});
+$('plist').addEventListener('focusout',()=>setTimeout(drawPeople,300));
+const raw=p=>({name:p.name,order:p.order,...(p.av==null?{}:{av:p.av})});
+let avFor='';
+$('pick').innerHTML=[...Array(24)].map((_,a)=>`<button data-a="${a}" aria-label="頭像 ${a+1}"><i class="face" style="background-position:${a%6*20}% ${Math.floor(a/6)*100/3}%"></i></button>`).join('');
+$('pick').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;$('dlg').close();const p=P.find(p=>p.id===avFor);if(p)write(()=>db.doc('people/'+p.id).set({...raw(p),av:+b.dataset.a}))};
+$('dclose').onclick=()=>$('dlg').close();
+$('link').onclick=async()=>{const u=location.origin+location.pathname+'#'+K;try{await navigator.clipboard.writeText(u);toast('已複製連結，貼到群組就能一起記')}catch{toast('這裡不能複製，請直接複製網址列')}};
+$('plist').onclick=async e=>{
+  const v=e.target.closest('[data-av]');if(v){avFor=v.dataset.av;$('dlg').showModal();return}
+  const i=e.target.dataset.rm;if(!i)return;const p=P.find(p=>p.id===i);if(!p)return;
+  if(E.some(x=>x.payer===i||x.among.includes(i))||Y.some(y=>y.from===i||y.to===i)){toast(`${p.name} 還有帳目，不能移除`);return}
+  const d=raw(p);
+  if(await write(()=>db.doc('people/'+i).delete()))toast(`已移除 ${p.name}`,()=>write(()=>db.doc('people/'+i).set(d)));
+};
+$('addp').onclick=async()=>{
+  const id='p'+nid(),o=Math.max(0,...P.map(p=>p.order))+1;
+  if(await write(()=>db.doc('people/'+id).set({name:'成員'+(P.length+1),order:o}))){drawPeople();const n=$('n-'+id);if(n){n.focus();n.select()}}
+};
+$('undo').onclick=()=>{const f=undoFn;$('toast').hidden=true;f?.()};
+
+
+// 共用資料：存在 Google Apps Script，知道完整連結（# 後面的鑰匙）才讀寫得到
+let K=location.hash.slice(1),srv={},gen=0,last='',busy=false;
+const pend=new Map();
+const ls={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}}};
+const okKey=k=>/^[0-9a-f]{24}$/.test(k||'');
+if(!okKey(K)){K=ls.get('split-key')||'';if(okKey(K))history.replaceState(null,'','#'+K)}
+async function call(b){
+  const c=new AbortController(),t=setTimeout(()=>c.abort(),25000);
+  try{const j=await(await fetch(API,{method:'POST',body:JSON.stringify({k:K,...b}),signal:c.signal})).json();if(j.err)throw{code:j.err};return j.docs}
+  finally{clearTimeout(t)}
+}
+const int=v=>Number.isSafeInteger(v)&&v>0;
+function emit(){
+  const d={...srv};for(const[p,v]of pend)v?d[p]=v:delete d[p];
+  const s=JSON.stringify(d);if(s===last&&got.people)return;last=s;
+  const g=c=>Object.keys(d).filter(p=>p.startsWith(c+'/')).map(p=>({...d[p],id:p.slice(c.length+1)}));
+  P=g('people').map(p=>({id:p.id,name:String(p.name||''),order:+p.order||0,av:Number.isInteger(p.av)&&p.av>=0&&p.av<24?p.av:null})).sort((a,b)=>a.order-b.order);
+  E=g('expenses').filter(e=>int(e.amount)&&Array.isArray(e.among)&&e.among.length).map(e=>({id:e.id,title:String(e.title||''),amount:e.amount,payer:String(e.payer),among:e.among.map(String),date:String(e.date||''),at:+e.at||0}));
+  Y=g('payments').filter(y=>int(y.amount)).map(y=>({id:y.id,from:String(y.from),to:String(y.to),amount:y.amount,at:+y.at||0}));
+  got={people:true,expenses:true};draw();
+}
+async function send(path,data){
+  gen++;pend.set(path,data);emit();
+  const b=data?{op:'set',path,data}:{op:'delete',path};
+  try{
+    let docs;try{docs=await call(b)}catch(e){if(e?.code==='key'||e?.code==='bad')throw e;await new Promise(r=>setTimeout(r,1500));docs=await call(b)}
+    if(pend.get(path)===data)pend.delete(path);
+    if(pend.size)data?srv[path]=data:delete srv[path];else srv=docs;
+    ls.set('split-data',JSON.stringify(srv));
+  }catch(e){if(pend.get(path)===data)pend.delete(path);throw e}
+  finally{gen++;emit()}
+}
+db={doc:p=>({set:d=>send(p,d),delete:()=>send(p,null)})};
+async function poll(){
+  if(busy||pend.size||document.hidden)return;busy=true;const g=gen;
+  try{const d=await call({});if(g===gen){srv=d;ls.set('split-data',JSON.stringify(d));emit()}ls.set('split-key',K);note('')}
+  catch(e){note(e?.code==='key'?'這個連結不對，請用群組裡的完整連結打開。':'暫時連不上，畫面可能不是最新的，會自動再試。')}
+  finally{busy=false}
+}
+draw();
+if(!okKey(K)){$('sub').textContent='';note('請用群組裡的完整連結打開，才看得到帳目。')}
+else{
+  try{const c=JSON.parse(ls.get('split-data'));if(c&&Object.keys(c).length){srv=c;emit()}}catch{}
+  poll();setInterval(poll,12000);document.addEventListener('visibilitychange',poll);
+}
+
+}
+</script>
+</body>
+</html>

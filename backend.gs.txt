@@ -1,0 +1,38 @@
+const KEY='在這裡填鑰匙';
+const NAMES='成員1 成員2'.split(' ');
+const OK=/^(people|expenses|payments)\/[\w-]{1,40}$/;
+function out(s){return ContentService.createTextOutput(s).setMimeType(ContentService.MimeType.JSON)}
+function doGet(){return out('{"ok":true}')}
+function build(sp){
+  if(!sp.getProperty('init')){
+    const o={init:'1'};
+    NAMES.forEach((n,i)=>o['people/p'+String(i+1).padStart(2,'0')]=JSON.stringify({name:n,order:i+1}));
+    sp.setProperties(o);
+  }
+  const a=sp.getProperties(),r={};
+  for(const k in a)if(OK.test(k))r[k]=JSON.parse(a[k]);
+  const s=JSON.stringify({ok:true,docs:r});
+  const c=CacheService.getScriptCache();
+  try{c.put('all',s,21600)}catch(e){c.remove('all')}
+  return s;
+}
+function doPost(e){
+  let r;try{r=JSON.parse(e.postData.contents)}catch(x){return out('{"err":"bad"}')}
+  if(r.k!==KEY)return out('{"err":"key"}');
+  if(!r.op){const s=CacheService.getScriptCache().get('all');if(s)return out(s)}
+  const lock=LockService.getScriptLock();
+  try{lock.waitLock(20000)}catch(x){return out('{"err":"busy"}')}
+  try{
+    const sp=PropertiesService.getScriptProperties();
+    if(r.op){
+      if(!OK.test(r.path))return out('{"err":"bad"}');
+      if(r.op==='delete')sp.deleteProperty(r.path);
+      else if(r.op==='set'&&r.data&&typeof r.data==='object'){
+        const v=JSON.stringify(r.data);if(v.length>2500)return out('{"err":"bad"}');
+        sp.setProperty(r.path,v);
+      }else return out('{"err":"bad"}');
+    }
+    return out(build(sp));
+  }catch(x){return out('{"err":"fail"}')}
+  finally{lock.releaseLock()}
+}
