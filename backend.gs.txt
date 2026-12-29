@@ -1,6 +1,7 @@
 const KEY='在這裡填鑰匙';
+const PW='在這裡填結算密碼';
 const NAMES='成員1 成員2'.split(' ');
-const OK=/^(people|expenses|payments)\/[\w-]{1,40}$/;
+const OK=/^(people|expenses|payments|rounds)\/[\w-]{1,40}$/;
 function out(s){return ContentService.createTextOutput(s).setMimeType(ContentService.MimeType.JSON)}
 function doGet(){return out('{"ok":true}')}
 function build(sp){
@@ -16,6 +17,23 @@ function build(sp){
   try{c.put('all',s,21600)}catch(e){c.remove('all')}
   return s;
 }
+// 結算：要密碼；結算過的帳鎖住；有人付款後不能取消
+function check(r,sp){
+  const c=r.path.split('/')[0],id=r.path.split('/')[1],a=sp.getProperties();
+  const R=Object.keys(a).filter(k=>k.startsWith('rounds/')).map(k=>JSON.parse(a[k]));
+  const locked=x=>R.some(o=>o.ids.includes(x));
+  if(c==='expenses'&&locked(id))return 'locked';
+  if(c==='payments'&&r.op==='set'&&!a['rounds/'+String(r.data&&r.data.round)])return 'bad';
+  if(c==='rounds'){
+    if(String(r.a)!==PW){Utilities.sleep(1500);return 'pw'}
+    if(r.op==='delete')return Object.keys(a).some(k=>k.startsWith('payments/'+id+'-'))?'paid':'';
+    if(a[r.path])return JSON.parse(a[r.path]).at===(r.data&&r.data.at)?'':'locked';
+    const d=r.data;if(!d||!Array.isArray(d.ids)||!d.ids.length||!Array.isArray(d.transfers))return 'bad';
+    let s=0;for(const i of d.ids){const e=a['expenses/'+i];if(!e||locked(i))return 'changed';s+=JSON.parse(e).amount}
+    if(s!==d.total)return 'changed';
+  }
+  return '';
+}
 function doPost(e){
   let r;try{r=JSON.parse(e.postData.contents)}catch(x){return out('{"err":"bad"}')}
   if(r.k!==KEY)return out('{"err":"key"}');
@@ -26,9 +44,10 @@ function doPost(e){
     const sp=PropertiesService.getScriptProperties();
     if(r.op){
       if(!OK.test(r.path))return out('{"err":"bad"}');
+      const er=check(r,sp);if(er)return out(JSON.stringify({err:er}));
       if(r.op==='delete')sp.deleteProperty(r.path);
       else if(r.op==='set'&&r.data&&typeof r.data==='object'){
-        const v=JSON.stringify(r.data);if(v.length>2500)return out('{"err":"bad"}');
+        const v=JSON.stringify(r.data);if(v.length>8000)return out('{"err":"bad"}');
         sp.setProperty(r.path,v);
       }else return out('{"err":"bad"}');
     }
