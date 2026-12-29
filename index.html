@@ -46,10 +46,9 @@ label>span,.lab{display:block;font-weight:700;margin-bottom:4px}
 .chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:8px}
 .chips button{display:grid;justify-items:center;gap:4px;padding:8px 2px 6px;font-size:15px;line-height:1.25;overflow-wrap:anywhere;background:#fff;border-color:#dcc7a2;color:var(--mute);font-weight:500}
 .chips .face{width:50px;height:50px;margin:0}
-.chips button[aria-pressed=false] .face{filter:grayscale(1);opacity:.45}
-.chips button[aria-pressed=true]{background:#d8f0c4;border-color:var(--green);color:var(--ink);font-weight:700}
-#chips button{position:relative}#chips{gap:12px 10px;padding:6px 4px}
-#chips button[aria-pressed=true]::after{content:"";position:absolute;top:-7px;right:-5px;width:26px;height:26px;border-radius:50%;border:2px solid #fff;background:var(--green) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath d='M5 11.500l4 4 8-9' fill='none' stroke='%23fff' stroke-width='3.500' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100%}
+#chips button{background:#d8f0c4;border-color:var(--green);color:var(--ink);font-weight:700}
+#chips button{position:relative;-webkit-tap-highlight-color:transparent}#chips{gap:12px 10px;padding:6px 4px}
+#chips button[aria-pressed=true]::after{content:"";position:absolute;top:-8px;right:-6px;width:32px;height:32px;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 5px #0005;background:var(--green) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath d='M5 11.500l4 4 8-9' fill='none' stroke='%23fff' stroke-width='3.500' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100%}
 #all::before{content:"";display:inline-block;width:24px;height:24px;margin-right:6px;vertical-align:-6px;border-radius:50%;border:2px solid var(--green);background:#fff}
 #all[aria-pressed=true]::before{background:var(--green) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath d='M5 11.500l4 4 8-9' fill='none' stroke='%23fff' stroke-width='3.500' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100%}
 #each{background:#fff3b8;border-radius:14px;padding:10px 14px}
