@@ -251,7 +251,7 @@ function drawPeople(){
   $('plist').innerHTML=P.map((p,i)=>`<li><button class="av" data-av="${esc(p.id)}"${boss()||p.id===me?'':' disabled'} aria-label="換 ${esc(p.name)} 的頭像">${face(p.id)}</button><input id="n-${esc(p.id)}" data-n="${esc(p.id)}" maxlength="20" value="${esc(p.name)}" aria-label="第 ${i+1} 位的名字"${boss()||p.id===me?'':' disabled'}>${boss()?`<button class="txt" data-rm="${esc(p.id)}">移除</button>`:''}</li>`).join('');
 }
 function draw(){
-  if(got.people){if(me&&!P.some(p=>p.id===me))me='';if(!me&&!$('who').open)askWho();$('me').hidden=!me;$('me').textContent='我是'+name(me)+'（換人）';$('addp').hidden=!boss()}
+  if(got.people){if(me&&!P.some(p=>p.id===me))me='';if($('who').open?!$('ask').hidden:!me)askWho();$('me').hidden=!me;$('me').textContent='我是'+name(me)+'（換人）';$('addp').hidden=!boss()}
   for(const t of['add','settle','people']){$('v-'+t).hidden=S.tab!==t;$('t-'+t).setAttribute('aria-pressed',S.tab===t)}
   if(got.people)$('sub').textContent=`${P.length} 人，${E.length} 筆帳`;
   if(got.expenses)$('total').textContent=nt(E.reduce((s,e)=>s+e.amount,0));
