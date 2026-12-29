@@ -48,6 +48,14 @@ label>span,.lab{display:block;font-weight:700;margin-bottom:4px}
 .chips .face{width:50px;height:50px;margin:0}
 .chips button[aria-pressed=false] .face{filter:grayscale(1);opacity:.45}
 .chips button[aria-pressed=true]{background:#d8f0c4;border-color:var(--green);color:var(--ink);font-weight:700}
+#chips button{position:relative}
+#chips button::after{content:"";position:absolute;top:-7px;right:-5px;width:26px;height:26px;border-radius:50%;border:2px solid #cdb68c;background:#fff}
+#chips button[aria-pressed=true]{background:#fff0a3;border-color:#f0a41c;box-shadow:0 0 0 2px #ffd54a,0 0 14px 3px #ffc62e}
+#chips button[aria-pressed=true] .face{box-shadow:0 0 0 3px var(--green)}
+#chips button[aria-pressed=true]::after{border-color:#fff;background:var(--green) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath d='M5 11.500l4 4 8-9' fill='none' stroke='%23fff' stroke-width='3.500' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100%}
+#chips button[aria-pressed=false]{background:#f3ead6}
+#chips{gap:14px 12px;padding:6px 4px}
+#all[aria-pressed=true],#none[aria-pressed=true]{background:var(--green);color:#fff;text-decoration:none;font-weight:700;padding-inline:14px}
 #each{background:#fff3b8;border-radius:14px;padding:10px 14px}
 ul{list-style:none;margin:10px 0 0;padding:0}li{border-top:2px dashed #dfc394;padding:12px 0}
 .row{display:flex;justify-content:space-between;align-items:center;gap:12px}
@@ -208,7 +216,7 @@ const among=()=>P.filter(p=>!S.f.off.includes(p.id)).map(p=>p.id);
 const amt=()=>{const v=S.f.amount.replace(/[,\s$]/g,'').replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248));return /^\d{1,9}$/.test(v)?+v:0};
 function drawEach(){
   const n=among().length,a=amt();
-  $('cnt').textContent=`誰要分攤（${n} 人）`;
+  $('cnt').textContent=`誰要分攤（已選 ${n} 人）`;$('all').setAttribute('aria-pressed',n>0&&n===P.length);$('none').setAttribute('aria-pressed',!n);
   if(!a||!n){$('each').textContent=n?'填金額後，這裡會算出每人多少':'至少要選一個人';return}
   const b=Math.floor(a/n),r=a%n;
   $('each').innerHTML=r?`每人 <b class="n">${nt(b)}</b>，其中 ${r} 人多付 $1（除不盡的零頭）`:`每人 <b class="n">${nt(b)}</b>`;
