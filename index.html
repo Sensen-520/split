@@ -108,7 +108,7 @@ footer img{display:block;width:100%;height:auto;max-width:1080px;margin:auto;-we
       <label><span>金額（台幣）</span><input id="amount" inputmode="numeric" placeholder="0"></label>
       <label><span>誰先付</span><select id="payer"></select></label>
     </div>
-    <label><span>日期（不填就是今天）</span><input id="date" type="date"></label>
+    <label><span>日期</span><input id="date" type="date"></label>
     <div>
       <div class="head"><span class="lab" id="cnt">誰要分攤</span><span><button type="button" class="txt" id="all">全選</button><button type="button" class="txt" id="none">全不選</button></span></div>
       <div class="chips" id="chips"></div>
@@ -214,10 +214,13 @@ async function write(fn){
     return false}
 }
 
+// 日期預設今天；沒改過就跟著當天走，不會停在打開網頁的那天
+function drawDate(){const v=S.f.date||today(),d=$('date');if(d.value!==v&&document.activeElement!==d)d.value=v}
 function drawForm(){
   const f=S.f;if(!f.payer&&!f.edit&&me)f.payer=me;
   $('ftitle').textContent=f.edit?'修改這筆':'新增一筆';$('save').textContent=f.edit?'儲存修改':'存起來';$('cancel').hidden=!f.edit;
-  for(const k of['title','amount','date'])if($(k).value!==f[k])$(k).value=f[k];
+  for(const k of['title','amount'])if($(k).value!==f[k])$(k).value=f[k];
+  drawDate();
   $('payer').innerHTML='<option value="">選一個人</option>'+P.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
   $('payer').value=f.payer;
   $('chips').innerHTML=P.map(p=>`<button type="button" id="c-${esc(p.id)}" data-p="${esc(p.id)}" aria-pressed="${f.on.includes(p.id)}">${face(p.id)}<span>${esc(p.name)}</span></button>`).join('');
@@ -424,7 +427,9 @@ const take=d=>{gen++;srv=d;ls.set('split-data',JSON.stringify(d));emit()};
 const refresh=async()=>take(await call({}));
 const sendRound=async(op,id,data,a)=>{gen++;take(await call({op,path:'rounds/'+id,data,a}))};
 db={doc:p=>({set:d=>send(p,d),delete:()=>send(p,null)})};
+$('date').addEventListener('blur',drawDate);
 async function poll(){
+  drawDate();
   if(busy||pend.size||document.hidden)return;busy=true;const g=gen;
   try{const d=await call({});if(g===gen){srv=d;ls.set('split-data',JSON.stringify(d));emit()}ls.set('split-key',K);note('')}
   catch(e){note(e?.code==='key'?'這個連結不對，請用群組裡的完整連結打開。':'暫時連不上，畫面可能不是最新的，會自動再試。')}
