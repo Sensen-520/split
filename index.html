@@ -62,7 +62,9 @@ ul{list-style:none;margin:10px 0 0;padding:0}li{border-top:2px dashed #dfc394;pa
 .acts{display:flex;justify-content:flex-end;gap:4px}
 .empty{padding:18px 0;color:var(--mute)}
 .xfer{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center}
-.xfer b{font-size:17px;line-height:2.3;overflow-wrap:anywhere}.xfer .n{font-size:24px}.my{background:#fff3b8;border-radius:14px;padding-inline:10px}.ar{color:var(--green);margin-inline:4px}
+.xfer b{font-size:17px;line-height:2.3;overflow-wrap:anywhere}.xfer .n{font-size:24px}.my{background:#fff3b8;border-radius:14px;padding-inline:10px}.ar{color:var(--green)}
+.pr{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;line-height:1.4!important}.u{display:inline-flex;align-items:center;gap:6px}.u>span:first-child{flex:none}.u .face{margin:0}.u .face+.face{margin-left:-12px}
+.sp{grid-column:2/-1;display:flex;align-items:center;gap:10px}label.sp>span{margin:0;font-weight:500;font-size:14px;flex:none}.sp select{min-height:44px}span.sp{margin-top:-6px;padding-left:14px}
 summary{cursor:pointer;min-height:44px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;list-style:none}
 summary::-webkit-details-marker{display:none}
 .bar{grid-column:1/-1;height:10px;border-radius:5px;overflow:hidden;background:linear-gradient(var(--edge),var(--edge)) center/2px 100% no-repeat #f3e3c2;position:relative}
@@ -131,7 +133,7 @@ footer img{display:block;width:100%;height:auto;max-width:1080px;margin:auto;-we
     <h2>還沒結算的帳</h2>
     <p id="cur" style="margin-top:8px"></p>
     <button class="main" id="settle" style="width:100%;margin-top:14px">結算這一期</button>
-    <details class="fold"><summary><b>目前預估誰要給誰</b></summary><p class="mute">還會變動，等森森結算後再付款。</p><ul id="xfers"></ul></details>
+    <details class="fold"><summary><b>目前預估誰要給誰</b></summary><p class="mute">還會變動，等森森結算後再付款。夫妻合併成一戶，只要轉一次。</p><ul id="xfers"></ul></details>
     <details class="fold"><summary><b>每個人的餘額</b></summary><p class="mute">點名字看明細。紅色是要付，綠色是可以收回。</p><ul id="bals"></ul></details>
   </div>
 </section>
@@ -139,7 +141,7 @@ footer img{display:block;width:100%;height:auto;max-width:1080px;margin:auto;-we
 
 <section id="v-people" hidden><div class="card">
   <div class="head"><h2 id="pcount">成員</h2><span><button id="link">複製群組連結</button> <button id="addp" class="main">加一個人</button></span></div>
-  <p class="mute">你可以改自己的名字和頭像，舊帳目會跟著更新。加人、移除由森森處理。</p>
+  <p class="mute">你可以改自己的名字和頭像，舊帳目會跟著更新。夫妻會合併成一戶結算。加人、移除、設定夫妻由森森處理。</p>
   <ul id="plist"></ul></div>
 </section>
 </main>
@@ -190,7 +192,14 @@ function calc(L){
 const sum=L=>L.reduce((s,e)=>s+e.amount,0);
 const locked=id=>R.some(r=>r.ids.includes(id));
 const now=()=>E.filter(e=>!locked(e.id)); // 還沒結算的帳
-const my=x=>x.from===me||x.to===me;
+// 夫妻算一戶：每筆仍照人頭分，結算時兩人的餘額合併，只轉一次帳。couples 是結算當時的夫妻名單
+const mate=id=>{const p=P.find(p=>p.id===id);if(!p)return null;const q=P.find(q=>q.id===p.sp&&q.sp===id);return q?q.id:null};
+const unit=id=>{const m=mate(id);return m?P.filter(p=>p.id===id||p.id===m).map(p=>p.id):[id]};
+const couples=()=>P.map(p=>unit(p.id)).filter((u,i)=>u.length>1&&u[0]===P[i].id);
+const members=(id,cp)=>cp.find(c=>c.includes(id))||[id];
+const uname=(id,cp)=>members(id,cp).map(name).join('、');
+function merge(b){const u={};for(const i in b){const k=unit(i)[0];(u[k]??={net:0,ids:[]}).ids.push(i);u[k].net+=b[i].net}return u}
+const my=(x,cp)=>[x.from,x.to].some(i=>members(i,cp).includes(me));
 const paidOf=(r,i)=>Y.find(y=>y.id===r.id+'-'+i);
 function transfers(b){
   const d=[],c=[],r=[];
@@ -245,34 +254,35 @@ function drawList(){
     ${mine(e.by)?`<div class="acts"><button class="txt" data-edit="${esc(e.id)}">修改</button><button class="txt" data-del="${esc(e.id)}">刪除</button></div>`:''}</li>`}).join('')
     ||`<li class="empty">${q?'找不到符合的帳目':got.expenses?R.length?'這一期還沒有帳目。之前的帳在「結算」裡。':'還沒有帳目，記下第一筆就會出現在這裡。':'讀取中…'}</li>`;
 }
-const pair=x=>`<b>${face(x.from)}${esc(name(x.from))} <span class="ar">→</span> ${face(x.to)}${esc(name(x.to))}</b>`;
+const who=ids=>`<span class="u${ids.length>1?' two2':''}"><span>${ids.map(face).join('')}</span><span>${ids.map(i=>esc(name(i))).join('、')}</span></span>`;
+const pair=(x,cp)=>`<b class="pr">${who(members(x.from,cp))}<span class="ar">→</span>${who(members(x.to,cp))}</b>`;
 const md=t=>{const d=new Date(t);return d.getMonth()+1+'/'+d.getDate()};
 function drawSettle(){
-  const L=now(),b=calc(L),t=transfers(b).sort((a,b)=>my(b)-my(a)),n=b[me]?.net||0;
-  $('cur').innerHTML=L.length?`${L.length} 筆，共 <b class="n">${nt(sum(L))}</b>。${me?n<0?`你目前要付 <b class="n red">${nt(n)}</b>`:n>0?`你目前可收回 <b class="n ok">${nt(n)}</b>`:'你目前不用付也不用收':''}`:'目前沒有新的帳。結算後新記的帳，會自動算進下一期。';
+  const L=now(),b=calc(L),u=merge(b),cp=couples(),t=transfers(u).sort((a,b)=>my(b,cp)-my(a,cp)),n=me?u[unit(me)[0]]?.net||0:0,we=mate(me)?`你和${esc(name(mate(me)))}`:'你';
+  $('cur').innerHTML=L.length?`${L.length} 筆，共 <b class="n">${nt(sum(L))}</b>。${me?n<0?`${we}目前要付 <b class="n red">${nt(n)}</b>`:n>0?`${we}目前可收回 <b class="n ok">${nt(n)}</b>`:we+'目前不用付也不用收':''}`:'目前沒有新的帳。結算後新記的帳，會自動算進下一期。';
   $('settle').hidden=!boss();$('settle').disabled=!L.length;
-  $('xfers').innerHTML=t.map(x=>`<li class="xfer${my(x)?' my':''}">${pair(x)}<span class="n">${nt(x.amount)}</span></li>`).join('')||'<li class="empty">沒有人需要轉帳。</li>';
-  const mx=Math.max(1,...Object.values(b).map(v=>Math.abs(v.net)));
-  $('bals').innerHTML=Object.keys(b).map(i=>{
-    const v=b[i],w=Math.abs(v.net)/mx*50;
-    return `<li class="p"><details data-b="${esc(i)}"${open.has(i)?' open':''}><summary><b>${face(i)}${esc(name(i))}</b><span class="${v.net<0?'red':''}">${v.net<0?'要付 ':v.net>0?'可收回 ':'不用付'}${v.net?`<b class="n">${nt(v.net)}</b>`:''}</span>
+  $('xfers').innerHTML=t.map(x=>`<li class="xfer${my(x,cp)?' my':''}">${pair(x,cp)}<span class="n">${nt(x.amount)}</span></li>`).join('')||'<li class="empty">沒有人需要轉帳。</li>';
+  const mx=Math.max(1,...Object.values(u).map(v=>Math.abs(v.net)));
+  $('bals').innerHTML=Object.keys(u).map(i=>{
+    const v=u[i],w=Math.abs(v.net)/mx*50,duo=v.ids.length>1;
+    return `<li class="p"><details data-b="${esc(i)}"${open.has(i)?' open':''}><summary><b>${who(v.ids)}</b><span class="${v.net<0?'red':''}">${v.net<0?'要付 ':v.net>0?'可收回 ':'不用付'}${v.net?`<b class="n">${nt(v.net)}</b>`:''}</span>
     <span class="bar"><i class="${v.net<0?'neg':''}" style="width:${w}%;${v.net<0?'right':'left'}:50%"></i></span></summary>
-    <div class="det"><div class="row"><span>先付出去</span><span>${nt(v.paid)}</span></div><div class="row"><span>自己要分攤</span><span>${nt(v.owe)}</span></div>
-    ${v.items.map(x=>`<div class="row mute"><span>${esc(x[0])}</span><span>${nt(x[1])}</span></div>`).join('')}</div></details></li>`}).join('');
+    ${v.ids.map(m=>{const q=b[m];return `<div class="det">${duo?`<b>${esc(name(m))}</b>`:''}<div class="row"><span>先付出去</span><span>${nt(q.paid)}</span></div><div class="row"><span>自己要分攤</span><span>${nt(q.owe)}</span></div>
+    ${q.items.map(x=>`<div class="row mute"><span>${esc(x[0])}</span><span>${nt(x[1])}</span></div>`).join('')}</div>`}).join('')}</details></li>`}).join('');
   $('rounds').innerHTML=[...R].sort((a,b)=>b.at-a.at).map(r=>{
-    const T=r.transfers.map((x,i)=>({...x,i,y:paidOf(r,i)})),k=T.filter(x=>x.y).length,all=k===T.length,o=open.has('r'+r.id)||(!all&&!open.has('x'+r.id));
+    const cp=r.couples,T=r.transfers.map((x,i)=>({...x,i,y:paidOf(r,i)})),k=T.filter(x=>x.y).length,all=k===T.length,o=open.has('r'+r.id)||(!all&&!open.has('x'+r.id));
     const X=r.ids.map(i=>E.find(e=>e.id===i)).filter(Boolean);
     return `<div class="card"><details data-r="${esc(r.id)}"${o?' open':''}><summary><h2>${esc(r.name)}</h2><span class="${all?'ok':''}">${all?'✓ 全部付清':`已付 ${k}／${T.length} 筆`}</span></summary>
     <p class="mute">${md(r.at)} 結算，${r.ids.length} 筆帳，共 ${nt(r.total)}</p><div class="prog"><i style="width:${T.length?k/T.length*100:100}%"></i></div>
-    <ul>${T.sort((a,b)=>my(b)-my(a)||!!a.y-!!b.y).map(x=>`<li class="xfer${my(x)&&!x.y?' my':''}${x.y?' done':''}">${pair(x)}<span class="n${x.y?'':' red'}">${nt(x.amount)}</span><div class="acts" style="grid-column:1/-1;align-items:center">${x.y?`<span class="ok">✓ 已付</span>${boss()||my(x)?`<button class="txt" data-unpay="${esc(r.id)}|${x.i}">按錯了</button>`:''}`:boss()||my(x)?`<button data-pay="${esc(r.id)}|${x.i}">已付</button>`:'<span class="mute">還沒付</span>'}</div></li>`).join('')||'<li class="empty">這一期沒有人需要轉帳。</li>'}</ul>
+    <ul>${T.sort((a,b)=>my(b,cp)-my(a,cp)||!!a.y-!!b.y).map(x=>`<li class="xfer${my(x,cp)&&!x.y?' my':''}${x.y?' done':''}">${pair(x,cp)}<span class="n${x.y?'':' red'}">${nt(x.amount)}</span><div class="acts" style="grid-column:1/-1;align-items:center">${x.y?`<span class="ok">✓ 已付</span>${boss()||my(x,cp)?`<button class="txt" data-unpay="${esc(r.id)}|${x.i}">按錯了</button>`:''}`:boss()||my(x,cp)?`<button data-pay="${esc(r.id)}|${x.i}">已付</button>`:'<span class="mute">還沒付</span>'}</div></li>`).join('')||'<li class="empty">這一期沒有人需要轉帳。</li>'}</ul>
     <details class="fold" data-l="${esc(r.id)}"${open.has('l'+r.id)?' open':''}><summary><b>這一期的帳目</b></summary><ul>${X.map(e=>`<li><div class="row"><span>${esc(e.title)}</span><b class="n">${nt(e.amount)}</b></div><p class="mute">${esc(e.date.slice(5).replace('-','/'))}　${esc(name(e.payer))} 先付，${e.among.length} 人分</p></li>`).join('')}</ul></details>
     <div class="acts" style="flex-wrap:wrap;margin-top:10px">${boss()&&!k?`<button class="txt" data-undo="${esc(r.id)}">取消這次結算</button>`:''}<button data-copy="${esc(r.id)}">複製，貼到 LINE</button></div></details></div>`}).join('');
   $('rounds').hidden=!R.length;$('v-settle').classList.toggle('two',!!R.length);
 }
 function drawPeople(){
   $('pcount').textContent=`成員（${P.length} 人）`;
-  if($('plist').contains(document.activeElement)&&document.activeElement.tagName==='INPUT')return; // 正在改名字時不重畫
-  $('plist').innerHTML=P.map((p,i)=>`<li><button class="av" data-av="${esc(p.id)}"${boss()||p.id===me?'':' disabled'} aria-label="換 ${esc(p.name)} 的頭像">${face(p.id)}</button><input id="n-${esc(p.id)}" data-n="${esc(p.id)}" maxlength="20" value="${esc(p.name)}" aria-label="第 ${i+1} 位的名字"${boss()||p.id===me?'':' disabled'}>${boss()?`<button class="txt" data-rm="${esc(p.id)}">移除</button>`:''}</li>`).join('');
+  if($('plist').contains(document.activeElement)&&/INPUT|SELECT/.test(document.activeElement.tagName))return; // 正在改的時候不重畫
+  $('plist').innerHTML=P.map((p,i)=>`<li><button class="av" data-av="${esc(p.id)}"${boss()||p.id===me?'':' disabled'} aria-label="換 ${esc(p.name)} 的頭像">${face(p.id)}</button><input id="n-${esc(p.id)}" data-n="${esc(p.id)}" maxlength="20" value="${esc(p.name)}" aria-label="第 ${i+1} 位的名字"${boss()||p.id===me?'':' disabled'}>${boss()?`<button class="txt" data-rm="${esc(p.id)}">移除</button>`:''}${boss()?`<label class="sp"><span>夫妻</span><select data-sp="${esc(p.id)}" id="s-${esc(p.id)}"><option value="">沒有設定</option>${P.filter(q=>q.id!==p.id&&(!mate(q.id)||mate(q.id)===p.id)).map(q=>`<option value="${esc(q.id)}"${mate(p.id)===q.id?' selected':''}>${esc(q.name)}</option>`).join('')}</select></label>`:mate(p.id)?`<span class="sp mute">和${esc(name(mate(p.id)))}是夫妻</span>`:''}</li>`).join('');
 }
 function draw(){
   if(got.people){if(me&&!P.some(p=>p.id===me))me='';if($('who').open?!$('ask').hidden:!me)askWho();$('me').hidden=!me;$('me').textContent='我是'+name(me)+'（換人）';$('addp').hidden=!boss()}
@@ -314,10 +324,10 @@ $('list').onclick=async e=>{
 $('v-settle').onclick=async e=>{
   const d=e.target.dataset,g=v=>{const[id,i]=v.split('|');return[R.find(r=>r.id===id),+i]};
   if(d.pay){const[r,i]=g(d.pay),x=r?.transfers[i];if(!x)return;const p='payments/'+r.id+'-'+i;
-    if(await write(()=>db.doc(p).set({round:r.id,from:x.from,to:x.to,amount:x.amount,at:Date.now(),by:me})))toast(`${name(x.from)} 已付給 ${name(x.to)}`,()=>write(()=>db.doc(p).delete()))}
+    if(await write(()=>db.doc(p).set({round:r.id,from:x.from,to:x.to,amount:x.amount,at:Date.now(),by:me})))toast(`${uname(x.from,r.couples)} 已付給 ${uname(x.to,r.couples)}`,()=>write(()=>db.doc(p).delete()))}
   if(d.unpay){const[r,i]=g(d.unpay);if(r)await write(()=>db.doc('payments/'+r.id+'-'+i).delete())}
   if(d.copy){const r=R.find(r=>r.id===d.copy);if(!r)return;
-    const m=`${r.name} 結算\n總花費：台幣 ${r.total.toLocaleString('en-US')} 元\n\n`+(r.transfers.map((x,i)=>`${paidOf(r,i)?'✓ ':''}${name(x.from)} → ${name(x.to)}：台幣 ${x.amount.toLocaleString('en-US')} 元`).join('\n')||'沒有人需要轉帳');
+    const m=`${r.name} 結算\n總花費：台幣 ${r.total.toLocaleString('en-US')} 元\n\n`+(r.transfers.map((x,i)=>`${paidOf(r,i)?'✓ ':''}${uname(x.from,r.couples)} → ${uname(x.to,r.couples)}：台幣 ${x.amount.toLocaleString('en-US')} 元`).join('\n')||'沒有人需要轉帳');
     try{await navigator.clipboard.writeText(m);toast('已複製，可以貼到 LINE 群組')}catch{toast('這裡不能複製，請改用瀏覽器打開')}}
   if(d.undo)askPw(d.undo);
 };
@@ -342,17 +352,23 @@ $('sform').onsubmit=async ev=>{
     const a=$('rpw').value.trim();
     if(undoId)await sendRound('delete',undoId,null,a);
     else{
-      const before=now().map(e=>e.id+e.amount+e.payer+e.among).join();
+      const before=now().map(e=>e.id+e.amount+e.payer+e.among).join()+couples().join();
       await refresh();const L=now();
       if(!L.length){bad('目前沒有可以結算的帳');return}
-      if(L.map(e=>e.id+e.amount+e.payer+e.among).join()!==before){$('sinfo').textContent=`${L.length} 筆帳，共台幣 ${sum(L).toLocaleString('en-US')} 元。`;bad('剛剛有人更新了帳目，請看一下新的金額再按一次');return}
-      await sendRound('set',nid(),{name:$('rname').value.trim()||`第 ${R.length+1} 期`,at:Date.now(),ids:L.map(e=>e.id),transfers:transfers(calc(L)),total:sum(L)},a);
+      if(L.map(e=>e.id+e.amount+e.payer+e.among).join()+couples().join()!==before){$('sinfo').textContent=`${L.length} 筆帳，共台幣 ${sum(L).toLocaleString('en-US')} 元。`;bad('剛剛有人更新了帳目，請看一下新的金額再按一次');return}
+      await sendRound('set',nid(),{name:$('rname').value.trim()||`第 ${R.length+1} 期`,at:Date.now(),ids:L.map(e=>e.id),transfers:transfers(merge(calc(L))),couples:couples(),total:sum(L)},a);
     }
     $('sdlg').close();toast(undoId?'已取消結算':'結算完成，可以開始付款了');scrollTo(0,0);
   }catch(e){bad(({pw:'密碼不對',paid:'已經有人付款，不能取消結算',changed:'帳目剛剛有變動，請再按一次',locked:'這些帳已經結算過了'})[e?.code]||'沒有成功，請檢查網路後再試一次')}
   finally{$('sgo').disabled=false;$('sgo').textContent=was}
 };
+async function wed(a,b){
+  const old=mate(a),set=(id,sp)=>{const p=P.find(p=>p.id===id);return p?write(()=>db.doc('people/'+id).set({...raw(p),sp})):true};
+  if(old&&old!==b&&!await set(old,''))return;
+  if(await set(a,b)&&(!b||await set(b,a)))toast(b?`${name(a)}和${name(b)}會合併結算`:`${name(a)}改成自己結算`);
+}
 $('plist').addEventListener('change',async e=>{
+  if(e.target.dataset.sp){const a=e.target.dataset.sp,b=e.target.value;e.target.blur();await wed(a,b);return}
   const i=e.target.dataset.n;if(!i)return;const p=P.find(p=>p.id===i),v=e.target.value.trim();
   if(!p||v===p.name)return;
   if(!v){e.target.value=p.name;toast('名字不能空白');return}
@@ -360,7 +376,7 @@ $('plist').addEventListener('change',async e=>{
 });
 $('plist').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&e.target.dataset.n)e.target.blur()});
 $('plist').addEventListener('focusout',()=>setTimeout(drawPeople,300));
-const raw=p=>({name:p.name,order:p.order,...(p.av==null?{}:{av:p.av})});
+const raw=p=>({name:p.name,order:p.order,...(p.av==null?{}:{av:p.av}),...(p.sp?{sp:p.sp}:{})});
 let avFor='';
 $('pick').innerHTML=[...Array(24)].map((_,a)=>`<button data-a="${a}" aria-label="頭像 ${a+1}"><i class="face" style="background-position:${a%6*20}% ${Math.floor(a/6)*100/3}%"></i></button>`).join('');
 $('pick').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;$('dlg').close();const p=P.find(p=>p.id===avFor);if(p)write(()=>db.doc('people/'+p.id).set({...raw(p),av:+b.dataset.a}))};
@@ -406,10 +422,10 @@ function emit(){
   const d={...srv};for(const[p,v]of pend)v?d[p]=v:delete d[p];
   const s=JSON.stringify(d);if(s===last&&got.people)return;last=s;
   const g=c=>Object.keys(d).filter(p=>p.startsWith(c+'/')).map(p=>({...d[p],id:p.slice(c.length+1)}));
-  P=g('people').map(p=>({id:p.id,name:String(p.name||''),order:+p.order||0,av:Number.isInteger(p.av)&&p.av>=0&&p.av<24?p.av:null})).sort((a,b)=>a.order-b.order);
+  P=g('people').map(p=>({id:p.id,name:String(p.name||''),order:+p.order||0,sp:p.sp?String(p.sp):'',av:Number.isInteger(p.av)&&p.av>=0&&p.av<24?p.av:null})).sort((a,b)=>a.order-b.order);
   E=g('expenses').filter(e=>int(e.amount)&&Array.isArray(e.among)&&e.among.length).map(e=>({id:e.id,title:String(e.title||''),amount:e.amount,payer:String(e.payer),among:e.among.map(String),date:String(e.date||''),at:+e.at||0,by:String(e.by||'')}));
   Y=g('payments').map(y=>({id:y.id}));
-  R=g('rounds').filter(r=>Array.isArray(r.ids)&&Array.isArray(r.transfers)).map(r=>({id:r.id,name:String(r.name||''),at:+r.at||0,ids:r.ids.map(String),total:+r.total||0,transfers:r.transfers.map(x=>({from:String(x.from),to:String(x.to),amount:+x.amount||0}))}));
+  R=g('rounds').filter(r=>Array.isArray(r.ids)&&Array.isArray(r.transfers)).map(r=>({id:r.id,name:String(r.name||''),at:+r.at||0,ids:r.ids.map(String),total:+r.total||0,couples:(Array.isArray(r.couples)?r.couples:[]).filter(Array.isArray).map(c=>c.map(String)),transfers:r.transfers.map(x=>({from:String(x.from),to:String(x.to),amount:+x.amount||0}))}));
   got={people:true,expenses:true};draw();
 }
 async function send(path,data){
