@@ -69,6 +69,7 @@ summary{cursor:pointer;min-height:44px;display:grid;grid-template-columns:minmax
 summary::-webkit-details-marker{display:none}
 .bar{grid-column:1/-1;height:10px;border-radius:5px;overflow:hidden;background:linear-gradient(var(--edge),var(--edge)) center/2px 100% no-repeat #f3e3c2;position:relative}
 .bar i{position:absolute;inset-block:0;background:var(--green)}.bar i.neg{background:var(--red)}
+.one{display:grid;justify-items:center;text-align:center;background:#fff3b8;border-radius:16px;padding:12px 14px;margin-top:12px}.one>span:first-child{font-weight:700}.one .n{font-size:46px;line-height:1.2;color:var(--red)}
 h3{margin:18px 0 0;font-size:18px;font-weight:900}.amt{white-space:nowrap}.amt .n{font-size:24px}.sub2{grid-column:1/-1;margin-top:-4px}
 #rounds{display:grid;gap:18px}
 .fold{border-top:2px dashed #dfc394;margin-top:16px;padding-top:8px}.fold>summary::after{content:"";width:10px;height:10px;border:solid var(--edge);border-width:0 3px 3px 0;transform:rotate(45deg);margin-right:6px}.fold[open]>summary::after{transform:rotate(225deg)}
@@ -132,10 +133,10 @@ footer img{display:block;width:100%;height:auto;max-width:1080px;margin:auto;-we
   <div id="rounds"></div>
   <div class="card">
     <h2>還沒結算的帳</h2>
-    <p id="cur" style="margin-top:8px"></p>
+    <div id="one"></div><p id="cur" style="margin-top:8px"></p>
     <button class="main" id="settle" style="width:100%;margin-top:14px">結算這一期</button>
-    <h3>每個人要付多少</h3><p class="mute">點名字看是哪幾筆。夫妻合併成一戶。</p><ul id="bals"></ul>
-    <details class="fold"><summary><b>目前預估誰要給誰</b></summary><p class="mute">還會變動，等森森結算後再付款。</p><ul id="xfers"></ul></details>
+    <h3>誰要給誰</h3><p class="mute">還會變動，等森森結算後再付款。</p><ul id="xfers"></ul>
+    <details class="fold"><summary><b>每個人的明細</b></summary><ul id="bals"></ul></details>
   </div>
 </section>
 
@@ -260,6 +261,17 @@ const pair=(x,cp)=>`<b class="pr">${who(members(x.from,cp))}<span class="ar">→
 const md=t=>{const d=new Date(t);return d.getMonth()+1+'/'+d.getDate()};
 // 每戶要付／可收回多少：要付的排前面，沒參加的不列
 function owes(b,cp){return Object.entries(merge(b,cp)).map(([k,v])=>({k,...v,paid:v.ids.reduce((s,i)=>s+b[i].paid,0),owe:v.ids.reduce((s,i)=>s+b[i].owe,0)})).filter(v=>v.paid||v.owe).sort((a,b)=>b.ids.includes(me)-a.ids.includes(me)||a.net-b.net)}
+// 一人多少：每筆都是同一批人分才有單一數字，不然改顯示自己分攤多少
+function each(L){
+  const k=e=>[...e.among].sort().join(),n=L[0]?.among.length;
+  if(L.length&&L.every(e=>k(e)===k(L[0])))return{n,v:Math.round(sum(L)/n),about:sum(L)%n?'約 ':''};
+  return null;
+}
+function eachBox(L){
+  if(!L.length)return '';const e=each(L),b=calc(L);
+  return e?`<div class="one"><span>一人</span><b class="n">${e.about}${nt(e.v)}</b><span class="mute">共 ${nt(sum(L))} ÷ ${e.n} 人</span></div>`
+    :`<div class="one"><span>你的分攤</span><b class="n">${nt(b[me]?.owe||0)}</b><span class="mute">共 ${nt(sum(L))}，有些帳不是每個人都參加，所以每人金額不同</span></div>`;
+}
 const say=v=>v.net<0?'要付':v.net>0?'可收回':'剛好打平';
 function oweList(b,cp,key){
   const O=owes(b,cp);
@@ -271,6 +283,7 @@ function oweList(b,cp,key){
 function drawSettle(){
   const L=now(),b=calc(L),u=merge(b),cp=couples(),t=transfers(u).sort((a,b)=>my(b,cp)-my(a,cp)),n=me?u[unit(me)[0]]?.net||0:0,we=mate(me)?`你和${esc(name(mate(me)))}`:'你';
   $('cur').innerHTML=L.length?`${L.length} 筆，共 <b class="n">${nt(sum(L))}</b>。${me?n<0?`${we}目前要付 <b class="n red">${nt(n)}</b>`:n>0?`${we}目前可收回 <b class="n ok">${nt(n)}</b>`:we+'目前不用付也不用收':''}`:'目前沒有新的帳。結算後新記的帳，會自動算進下一期。';
+  $('one').innerHTML=eachBox(L);
   $('settle').hidden=!boss();$('settle').disabled=!L.length;
   $('xfers').innerHTML=t.map(x=>`<li class="xfer${my(x,cp)?' my':''}">${pair(x,cp)}<span class="n">${nt(x.amount)}</span></li>`).join('')||'<li class="empty">沒有人需要轉帳。</li>';
   $('bals').innerHTML=oweList(b,cp,'');
@@ -279,7 +292,7 @@ function drawSettle(){
     const X=r.ids.map(i=>E.find(e=>e.id===i)).filter(Boolean);
     return `<div class="card"><details data-r="${esc(r.id)}"${o?' open':''}><summary><h2>${esc(r.name)}</h2><span class="${all?'ok':''}">${all?'✓ 全部付清':`已付 ${k}／${T.length} 筆`}</span></summary>
     <p class="mute">${md(r.at)} 結算，${r.ids.length} 筆帳，共 ${nt(r.total)}</p><div class="prog"><i style="width:${T.length?k/T.length*100:100}%"></i></div>
-    <h3>每個人要付多少</h3><ul>${oweList(calc(X),cp,r.id)}</ul>
+    ${eachBox(X)}
     <h3>誰要給誰</h3><ul>${T.sort((a,b)=>my(b,cp)-my(a,cp)||!!a.y-!!b.y).map(x=>`<li class="xfer${my(x,cp)&&!x.y?' my':''}${x.y?' done':''}">${pair(x,cp)}<span class="n${x.y?'':' red'}">${nt(x.amount)}</span><div class="acts" style="grid-column:1/-1;align-items:center">${x.y?`<span class="ok">✓ 已付</span>${boss()||my(x,cp)?`<button class="txt" data-unpay="${esc(r.id)}|${x.i}">按錯了</button>`:''}`:boss()||my(x,cp)?`<button data-pay="${esc(r.id)}|${x.i}">已付</button>`:'<span class="mute">還沒付</span>'}</div></li>`).join('')||'<li class="empty">這一期沒有人需要轉帳。</li>'}</ul>
     <details class="fold" data-l="${esc(r.id)}"${open.has('l'+r.id)?' open':''}><summary><b>這一期的帳目</b></summary><ul>${X.map(e=>`<li><div class="row"><span>${esc(e.title)}</span><b class="n">${nt(e.amount)}</b></div><p class="mute">${esc(e.date.slice(5).replace('-','/'))}　${esc(name(e.payer))} 先付，${e.among.length} 人分</p></li>`).join('')}</ul></details>
     <div class="acts" style="flex-wrap:wrap;margin-top:10px">${boss()&&!k?`<button class="txt" data-undo="${esc(r.id)}">取消這次結算</button>`:''}<button data-copy="${esc(r.id)}">複製，貼到 LINE</button></div></details></div>`}).join('');
@@ -333,7 +346,7 @@ $('v-settle').onclick=async e=>{
     if(await write(()=>db.doc(p).set({round:r.id,from:x.from,to:x.to,amount:x.amount,at:Date.now(),by:me})))toast(`${uname(x.from,r.couples)} 已付給 ${uname(x.to,r.couples)}`,()=>write(()=>db.doc(p).delete()))}
   if(d.unpay){const[r,i]=g(d.unpay);if(r)await write(()=>db.doc('payments/'+r.id+'-'+i).delete())}
   if(d.copy){const r=R.find(r=>r.id===d.copy);if(!r)return;
-    const m=`${r.name} 結算\n總花費：台幣 ${r.total.toLocaleString('en-US')} 元\n\n【誰要給誰】\n`+(r.transfers.map((x,i)=>`${paidOf(r,i)?'✓ ':''}${uname(x.from,r.couples)} → ${uname(x.to,r.couples)}：台幣 ${x.amount.toLocaleString('en-US')} 元`).join('\n')||'沒有人需要轉帳')+'\n\n【每個人要付多少】\n'+owes(calc(r.ids.map(i=>E.find(e=>e.id===i)).filter(Boolean)),r.couples).sort((a,b)=>a.net-b.net).map(v=>`${v.ids.map(name).join('、')}：${say(v)}${v.net?` 台幣 ${Math.abs(v.net).toLocaleString('en-US')} 元`:''}`).join('\n');
+    const m=`${r.name} 結算\n總花費：台幣 ${r.total.toLocaleString('en-US')} 元\n${(o=>o?`一人：${o.about}台幣 ${o.v.toLocaleString('en-US')} 元（${o.n} 人）\n`:'')(each(r.ids.map(i=>E.find(e=>e.id===i)).filter(Boolean)))}\n`+(r.transfers.map((x,i)=>`${paidOf(r,i)?'✓ ':''}${uname(x.from,r.couples)} → ${uname(x.to,r.couples)}：台幣 ${x.amount.toLocaleString('en-US')} 元`).join('\n')||'沒有人需要轉帳');
     try{await navigator.clipboard.writeText(m);toast('已複製，可以貼到 LINE 群組')}catch{toast('這裡不能複製，請改用瀏覽器打開')}}
   if(d.undo)askPw(d.undo);
 };
