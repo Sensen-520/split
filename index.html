@@ -74,7 +74,11 @@ h3{margin:18px 0 0;font-size:18px;font-weight:900}.amt{white-space:nowrap}.amt .
 #rounds{display:grid;gap:18px}
 .fold{border-top:2px dashed #dfc394;margin-top:16px;padding-top:8px}.fold>summary::after{content:"";width:10px;height:10px;border:solid var(--edge);border-width:0 3px 3px 0;transform:rotate(45deg);margin-right:6px}.fold[open]>summary::after{transform:rotate(225deg)}
 .prog{height:16px;border-radius:8px;background:#f3e3c2;overflow:hidden;margin-top:8px}.prog i{display:block;height:100%;background:var(--green)}
-.done b,.done .n{opacity:.55}.ok{color:var(--green);font-weight:900}
+.done .pr,.done .n{opacity:.5}
+.seg{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;border:2px solid var(--edge);border-radius:14px;overflow:hidden;margin:4px 0 2px}
+.seg button{border:0;border-radius:0;background:#fff;color:var(--mute);font-weight:500;min-height:46px}.seg button:active{transform:none}
+.seg [aria-pressed=true]{color:#fff;font-weight:900;cursor:default}.seg .no[aria-pressed=true]{background:var(--red)}.seg .yes[aria-pressed=true]{background:var(--green)}
+.st{grid-column:1/-1;justify-self:end;font-weight:700}.ok{color:var(--green);font-weight:900}
 .dots{-webkit-text-security:disc}
 .det{padding:10px 0 0 14px;font-size:15px}
 #plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));column-gap:32px}
@@ -293,7 +297,7 @@ function drawSettle(){
     return `<div class="card"><details data-r="${esc(r.id)}"${o?' open':''}><summary><h2>${esc(r.name)}</h2><span class="${all?'ok':''}">${all?'✓ 全部付清':`已付 ${k}／${T.length} 筆`}</span></summary>
     <p class="mute">${md(r.at)} 結算，${r.ids.length} 筆帳，共 ${nt(r.total)}</p><div class="prog"><i style="width:${T.length?k/T.length*100:100}%"></i></div>
     ${eachBox(X)}
-    <h3>誰要給誰</h3><ul>${T.sort((a,b)=>my(b,cp)-my(a,cp)||!!a.y-!!b.y).map(x=>`<li class="xfer${my(x,cp)&&!x.y?' my':''}${x.y?' done':''}">${pair(x,cp)}<span class="n${x.y?'':' red'}">${nt(x.amount)}</span><div class="acts" style="grid-column:1/-1;align-items:center">${x.y?`<span class="ok">✓ 已付</span>${boss()||my(x,cp)?`<button class="txt" data-unpay="${esc(r.id)}|${x.i}">按錯了</button>`:''}`:boss()||my(x,cp)?`<button data-pay="${esc(r.id)}|${x.i}">已付</button>`:'<span class="mute">還沒付</span>'}</div></li>`).join('')||'<li class="empty">這一期沒有人需要轉帳。</li>'}</ul>
+    <h3>誰要給誰</h3>${all?'':'<p class="mute">轉帳之後，把自己那筆從「未付」改成「已付」。</p>'}<ul>${T.sort((a,b)=>my(b,cp)-my(a,cp)||!!a.y-!!b.y).map(x=>`<li class="xfer${my(x,cp)&&!x.y?' my':''}${x.y?' done':''}">${pair(x,cp)}<span class="n${x.y?'':' red'}">${nt(x.amount)}</span>${boss()||my(x,cp)?`<div class="seg" role="group" aria-label="付款狀態"><button class="no" aria-pressed="${!x.y}"${x.y?` data-unpay="${esc(r.id)}|${x.i}"`:''}>未付</button><button class="yes" aria-pressed="${!!x.y}"${x.y?'':` data-pay="${esc(r.id)}|${x.i}"`}>${x.y?'✓ ':''}已付</button></div>`:`<span class="st ${x.y?'ok':'red'}">${x.y?'✓ 已付':'未付'}</span>`}</li>`).join('')||'<li class="empty">這一期沒有人需要轉帳。</li>'}</ul>
     <details class="fold" data-l="${esc(r.id)}"${open.has('l'+r.id)?' open':''}><summary><b>這一期的帳目</b></summary><ul>${X.map(e=>`<li><div class="row"><span>${esc(e.title)}</span><b class="n">${nt(e.amount)}</b></div><p class="mute">${esc(e.date.slice(5).replace('-','/'))}　${esc(name(e.payer))} 先付，${e.among.length} 人分</p></li>`).join('')}</ul></details>
     <div class="acts" style="flex-wrap:wrap;margin-top:10px">${boss()&&!k?`<button class="txt" data-undo="${esc(r.id)}">取消這次結算</button>`:''}<button data-copy="${esc(r.id)}">複製，貼到 LINE</button></div></details></div>`}).join('');
   $('rounds').hidden=!R.length;$('v-settle').classList.toggle('two',!!R.length);
@@ -344,7 +348,7 @@ $('v-settle').onclick=async e=>{
   const d=e.target.dataset,g=v=>{const[id,i]=v.split('|');return[R.find(r=>r.id===id),+i]};
   if(d.pay){const[r,i]=g(d.pay),x=r?.transfers[i];if(!x)return;const p='payments/'+r.id+'-'+i;
     if(await write(()=>db.doc(p).set({round:r.id,from:x.from,to:x.to,amount:x.amount,at:Date.now(),by:me})))toast(`${uname(x.from,r.couples)} 已付給 ${uname(x.to,r.couples)}`,()=>write(()=>db.doc(p).delete()))}
-  if(d.unpay){const[r,i]=g(d.unpay);if(r)await write(()=>db.doc('payments/'+r.id+'-'+i).delete())}
+  if(d.unpay){const[r,i]=g(d.unpay);if(r&&await write(()=>db.doc('payments/'+r.id+'-'+i).delete()))toast('已改回未付')}
   if(d.copy){const r=R.find(r=>r.id===d.copy);if(!r)return;
     const m=`${r.name} 結算\n總花費：台幣 ${r.total.toLocaleString('en-US')} 元\n${(o=>o?`一人：${o.about}台幣 ${o.v.toLocaleString('en-US')} 元（${o.n} 人）\n`:'')(each(r.ids.map(i=>E.find(e=>e.id===i)).filter(Boolean)))}\n`+(r.transfers.map((x,i)=>`${paidOf(r,i)?'✓ ':''}${uname(x.from,r.couples)} → ${uname(x.to,r.couples)}：台幣 ${x.amount.toLocaleString('en-US')} 元`).join('\n')||'沒有人需要轉帳');
     try{await navigator.clipboard.writeText(m);toast('已複製，可以貼到 LINE 群組')}catch{toast('這裡不能複製，請改用瀏覽器打開')}}
